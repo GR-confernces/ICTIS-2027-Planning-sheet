@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICTIS 2027 Submission Plan Dashboard</title>
+<style>
+.cp{--bg:#f6f7f9;--card:#fff;--line:#e3e5ea;--grid:#ececec;--t1:#191919;--t2:#666;--india:#257de0;--intl:#f47230;
+ --y25:#c9ddf7;--r1:#9dc8f7;--r2:#519ced;--r3:#1757ac;--tint:#eef0f3;--ictis:#6a4ce2;--isbm:#00a888;--y26:#6fa6ea;--y27:#1757ac;--good:#008a17;--bad:#d03b3b;
+ font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--t1);background:var(--bg);margin:0;padding:20px;}
+.cp *{box-sizing:border-box}
+.cp h1{font-size:24px;margin:0 0 4px}
+.cp .sub{color:var(--t2);font-size:13px;margin-bottom:16px}
+.cp .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.cp .card h2{font-size:16px;margin:0 0 2px}
+.cp .card .note{font-size:12px;color:var(--t2);margin-bottom:10px}
+.cp .slicers{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.cp .sl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--t2)}
+.cp .sl input,.cp .sl select{font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--t1);min-width:90px}
+.cp .sl input[type=number]{width:100px}
+.cp .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cp .seg button{border:0;background:#fff;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--t1)}
+.cp .seg button.on{background:var(--t1);color:#fff}
+.cp .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;font-size:13px;cursor:pointer}
+.cp .btn:hover{background:#f0f2f5}
+.cp .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.cp .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.cp .kpi .l{font-size:12px;color:var(--t2)}
+.cp .kpi .v{font-size:28px;font-weight:700;margin:6px 0 2px}
+.cp .kpi .d{font-size:12px;color:var(--t2)}
+.cp .up{color:var(--good);font-weight:600}.cp .dn{color:var(--bad);font-weight:600}
+.cp .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.cp .grid2 .card{margin-bottom:0}
+.cp .row{margin-bottom:16px}
+.cp svg text{font-family:inherit}
+.cp table{border-collapse:collapse;width:100%;font-size:13px}
+.cp th,.cp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.cp th{background:#f1f3f7;font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0}
+.cp th:first-child,.cp td:first-child{text-align:left}
+.cp td.l,.cp th.l{text-align:left}
+.cp tr.tot td{font-weight:700;background:#f8f9fb}
+.cp #taTable th,.cp #roundTable th,.cp #ycTable th{white-space:normal;vertical-align:bottom}
+.cp td.wrap{white-space:normal;min-width:240px}
+.cp .tw{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.cp .rounds input{width:100%;font-size:13px;padding:5px 6px;border:1px solid var(--line);border-radius:5px}
+.cp .rounds td{padding:5px 6px}
+.cp .warn{color:var(--bad);font-size:12px;margin-top:6px}
+.cp .legend{display:flex;gap:16px;font-size:12px;color:var(--t2);margin:4px 0 6px;flex-wrap:wrap}
+.cp .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cp .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;background:#eef2f8}
+.cp .tA{background:#e2f4e6;color:#0b6b1c}.cp .tB{background:#eef2f8;color:#334}.cp .tC{background:#fde7e7;color:#9b1c1c}
+.cp .mini{display:inline-block;height:8px;background:var(--y27);border-radius:2px;vertical-align:middle;margin-left:6px}
+#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;line-height:1.45}
+@media print{.cp .noprint{display:none}}
+</style></head><body style="margin:0">
+<div class="cp" id="app">
+<h1>ICTIS 2027 Bangkok: Submission Plan Dashboard</h1>
+<div class="sub" id="subttl"></div>
+
+<div class="card noprint">
+  <h2>Plan inputs</h2>
+  <div class="note">Every chart and table below is calculated from these inputs. Defaults = the agreed plan: rounds 34% / 33% / 33%, and inside each round the last 3 days carry 8%, 12% and 22% of the round target; the other 58% is equal on every weekday, with Saturday and Sunday 20% lower. Rounds with the same % get exactly the same number of papers (Round 2 = Round 3). The China Round 2 multiplier is 1 by default; raising it gives China more in Round 2 and makes Round 2 bigger than Round 3.</div>
+  <div class="slicers">
+    <label class="sl">Total submissions<input id="T" type="number" value="2000" step="50" min="1"></label>
+    <label class="sl">International share %<input id="IS" type="number" value="50" min="0" max="100"></label>
+    <label class="sl">Round 1 %<input id="p1" type="number" value="34" step="0.5"></label>
+    <label class="sl">Round 2 %<input id="p2" type="number" value="33" step="0.5"></label>
+    <label class="sl">Round 3 %<input id="p3" type="number" value="33" step="0.5"></label>
+    <label class="sl">China Round 2 multiplier<input id="cm" type="number" value="1" step="0.5" min="0"></label>
+    <label class="sl">3rd-last day %<input id="f1" type="number" value="8" min="0" max="100" step="0.5"></label>
+    <label class="sl">2nd-last day %<input id="f2" type="number" value="12" min="0" max="100" step="0.5"></label>
+    <label class="sl">Last day %<input id="f3" type="number" value="22" min="0" max="100" step="0.5"></label>
+    <label class="sl">Sat/Sun vs weekday %<input id="we" type="number" value="80" min="0" max="200" step="5"></label>
+    <label class="sl">Country round split<select id="split"><option value="adj" selected>Holiday-adjusted (recommended)</option><option value="even">Even (same % every round)</option></select></label>
+  </div>
+  <div style="margin-top:12px;font-size:12px;color:var(--t2)">International share by region (% of international)</div>
+  <div class="slicers" id="regInputs" style="margin-top:4px"></div>
+  <div class="warn" id="warn"></div>
+  <div class="slicers" style="margin-top:12px">
+    <div class="sl">Round<div class="seg" id="roundSeg"></div></div>
+    <label class="sl">View (region)<select id="view" style="min-width:180px"></select></label>
+    <button class="btn" id="csv">⬇ Download daily plan (CSV)</button>
+    <button class="btn" id="reset">Reset to agreed plan</button>
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="card row"><h2>Last Submissions vs 2027 Target by Region</h2>
+  <div class="note">ICTIS 2025 and 2026 actual submissions (first-author country) against the 2027 target · growth needed over 2026 at the end of each bar</div>
+  <div class="legend" id="cmpLeg"></div>
+  <div id="regCmp"></div></div>
+
+<div class="grid2 row">
+  <div class="card"><h2>Round-wise Target by Region</h2><div class="note">Submissions each region must send in each round</div>
+    <div class="legend" id="rrLeg"></div><div id="regRound"></div></div>
+  <div class="card"><h2 id="mixTitle">Mix</h2><div class="note" id="mixNote"></div><div id="mix"></div></div>
+</div>
+
+<div class="card row"><h2 id="diTitle">Daily Target: Domestic vs International</h2>
+  <div class="note" id="diNote"></div>
+  <div class="legend"><span><i style="background:var(--india)"></i>Domestic (India)</span><span><i style="background:var(--intl)"></i>International</span><span><i style="background:var(--tint);outline:1px solid #ccc"></i>Final push: last 3 days (8% / 12% / 22%)</span></div>
+  <div id="di"></div>
+  <div class="tw" style="margin-top:12px"><table id="diTable"></table></div></div>
+
+<div class="card row"><h2 id="dailyTitle">Daily Submission Targets</h2><div class="note" id="dailyNote"></div>
+  <div class="legend" id="dailyLegend"></div><div id="daily"></div></div>
+
+<div class="card row"><h2 id="cumTitle">Cumulative Submissions</h2><div class="note">Running total the team should see each day · dots = the day each round's target is due</div><div id="cum"></div></div>
+
+<div class="card row"><h2>Regional Plan Table</h2><div class="note">Per day = round target ÷ days in round (average; the last 3 days carry 8% / 12% / 22% and Sat/Sun are 20% lower, so a normal weekday is lower) · expected accepted uses each region's 2026 ICTIS acceptance (international average where a region had under 10 papers)</div>
+  <div class="tw" style="max-height:none"><table id="regTable"></table></div></div>
+
+<div class="card row"><h2 id="prioTitle">Country Priority by Round: Who to Target First</h2>
+  <div class="note">Priority = expected response (2026 acceptance tier) × round timing (holidays). Dark = push hardest in that round; light = keep emails light. Numbers = submissions planned for that country in that round.</div>
+  <div class="legend"><span><i style="background:#1757ac"></i>High priority</span><span><i style="background:#6fa6ea"></i>Medium</span><span><i style="background:#e3ecf8"></i>Low</span><span><span class="tag tA">A</span> 70%+ acceptance</span><span><span class="tag tB">B</span> 50–69% / few papers</span><span><span class="tag tC">C</span> under 50%</span></div>
+  <div class="kpis" id="prioWaves" style="margin:8px 0 12px"></div>
+  <div class="tw" style="max-height:none"><table id="prioTable"></table></div></div>
+
+<div class="card row"><h2 id="ctyTitle">Country Targets inside Each Region</h2><div class="note">Region target split by 2026 submissions, weighted by 2026 acceptance tier (A ≥70% ×1.3 · B 50–69% or under 5 papers ×1.0 · C under 50% ×0.6)</div>
+  <div class="tw"><table id="ctyTable"></table></div></div>
+
+<div class="card row"><h2>Day-by-day Plan</h2><div class="note">Targets per day by region · shaded rows = last 3 days of each round (8% / 12% / 22% of its target) · other days: weekdays equal, Sat/Sun 20% lower</div>
+  <div class="tw"><table id="dayTable"></table></div></div>
+
+<div class="card row"><h2>Festival Calendar: Who to Email Later</h2>
+  <div class="tw" style="max-height:none"><table id="festTable"></table></div></div>
+<div class="sub" id="foot"></div>
+</div><div id="tip"></div>
+<script>
+const SRC = {"Algeria": {"2025": [1, 1], "2026": [1, 1]}, "Australia": {"2025": [4, 4], "2026": [3, 1]}, "Azerbaijan": {"2025": [2, 0]}, "Bangladesh": {"2025": [24, 20], "2026": [33, 25]}, "Bulgaria": {"2025": [2, 2], "2026": [2, 2]}, "Chad": {"2025": [1, 1]}, "China": {"2025": [2, 1], "2026": [2, 2]}, "Cote d'Ivoire": {"2025": [1, 1]}, "Ecuador": {"2025": [5, 5], "2026": [20, 16]}, "Egypt": {"2025": [1, 0], "2026": [8, 4]}, "Finland": {"2025": [1, 1], "2026": [1, 1]}, "France": {"2025": [1, 1]}, "Hungary": {"2025": [1, 1]}, "India": {"2025": [757, 344], "2026": [1174, 425]}, "Indonesia": {"2025": [9, 6], "2026": [54, 26]}, "Iraq": {"2025": [3, 3], "2026": [3, 1]}, "Japan": {"2025": [5, 5], "2026": [3, 3]}, "Jordan": {"2025": [1, 1], "2026": [1, 1]}, "Libya": {"2025": [2, 1], "2026": [1, 1]}, "Macao": {"2025": [1, 1]}, "Malaysia": {"2025": [22, 12], "2026": [6, 5]}, "Mexico": {"2025": [1, 1], "2026": [5, 4]}, "Morocco": {"2025": [4, 4], "2026": [4, 2]}, "Nepal": {"2025": [5, 4], "2026": [3, 2]}, "Oman": {"2025": [2, 1], "2026": [3, 2]}, "Pakistan": {"2025": [2, 0], "2026": [7, 7]}, "Philippines": {"2025": [15, 10], "2026": [18, 14]}, "Portugal": {"2025": [1, 0], "2026": [1, 1]}, "Qatar": {"2025": [1, 1], "2026": [1, 0]}, "Romania": {"2025": [1, 1]}, "Russia": {"2025": [4, 3], "2026": [1, 1]}, "Rwanda": {"2025": [1, 1]}, "Saudi Arabia": {"2025": [3, 3], "2026": [1, 1]}, "Senegal": {"2025": [1, 1], "2026": [1, 0]}, "South Africa": {"2025": [13, 10], "2026": [21, 14]}, "Spain": {"2025": [2, 2], "2026": [2, 2]}, "Sri Lanka": {"2025": [12, 11], "2026": [24, 15]}, "Taiwan": {"2025": [3, 3], "2026": [7, 6]}, "Tanzania": {"2025": [1, 1]}, "Thailand": {"2025": [16, 15], "2026": [25, 21]}, "Turkey": {"2025": [7, 7], "2026": [2, 2]}, "Ukraine": {"2025": [5, 2], "2026": [2, 2]}, "United Arab Emirates": {"2025": [5, 5], "2026": [3, 2]}, "United States": {"2025": [9, 6], "2026": [31, 23]}, "Uzbekistan": {"2025": [1, 0], "2026": [38, 5]}, "Viet Nam": {"2025": [21, 18], "2026": [30, 25]}, "Zambia": {"2025": [1, 1], "2026": [2, 2]}, "Argentina": {"2026": [1, 1]}, "Austria": {"2026": [1, 1]}, "Benin": {"2026": [1, 1]}, "Brazil": {"2026": [3, 3]}, "Burkina Faso": {"2026": [3, 1]}, "Canada": {"2026": [1, 1]}, "Colombia": {"2026": [1, 1]}, "Cyprus": {"2026": [1, 1]}, "Greece": {"2026": [2, 2]}, "Italy": {"2026": [9, 7]}, "Kuwait": {"2026": [1, 0]}, "Malta": {"2026": [1, 1]}, "Mauritius": {"2026": [2, 1]}, "Myanmar": {"2026": [1, 1]}, "Namibia": {"2026": [3, 3]}, "Nigeria": {"2026": [4, 2]}, "Reunion": {"2026": [1, 1]}, "Samoa": {"2026": [1, 1]}, "Singapore": {"2026": [1, 1]}, "Slovakia": {"2026": [1, 1]}, "South Korea": {"2026": [4, 3]}, "Tunisia": {"2026": [1, 0]}, "United Kingdom": {"2026": [3, 2]}};
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-IN');
+const pct = (n,d=0) => (isFinite(n)?(n*100).toFixed(d):'–')+'%';
+const sum = a => a.reduce((x,y)=>x+y,0);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const REGIONS = ['Thailand','Asia (other)','Africa','Middle East','China','USA','UK','Rest of world'];
+const DEF_SHARE = {'Thailand':15,'Asia (other)':50,'Africa':10,'Middle East':5,'China':5,'USA':5,'UK':5,'Rest of world':5};
+const RCOL = {'India':'#2b6fd6','Thailand':'#e5833a','Asia (other)':'#18a589','Africa':'#a35bd1','Middle East':'#c9a227','China':'#d64545','USA':'#3f8fe0','UK':'#7d8a99','Rest of world':'#b0b8c4'};
+const C2R = {};
+[['Thailand',['Thailand']],['China',['China','Macao']],['USA',['United States']],['UK',['United Kingdom']],
+ ['Africa',['Algeria','Benin','Burkina Faso','Chad',"Cote d'Ivoire",'Egypt','Libya','Mauritius','Morocco','Namibia','Nigeria','Reunion','Rwanda','Senegal','South Africa','Tanzania','Tunisia','Zambia']],
+ ['Middle East',['Iraq','Jordan','Kuwait','Oman','Qatar','Saudi Arabia','United Arab Emirates','Turkey']],
+ ['Asia (other)',['Bangladesh','Indonesia','Japan','Malaysia','Myanmar','Nepal','Pakistan','Philippines','Singapore','South Korea','Sri Lanka','Taiwan','Viet Nam','Uzbekistan','Azerbaijan']]
+].forEach(([r,cs])=>cs.forEach(c=>C2R[c]=r));
+const regionOf = c => c==='India'?'India':(C2R[c]||'Rest of world');
+const ROUNDS = [{n:'Round 1',s:'2026-12-18',e:'2027-01-08'},{n:'Round 2',s:'2027-01-09',e:'2027-01-28'},{n:'Round 3',s:'2027-01-29',e:'2027-02-18'}];
+const IND_LOW = {'2026-12-25':.6,'2027-01-01':.6,'2027-01-14':.8,'2027-01-15':.8,'2027-01-26':.5};
+const INT_LOW = {}; ['2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01'].forEach(d=>INT_LOW[d]=.5);
+['2027-02-04','2027-02-05','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-02-10'].forEach(d=>INT_LOW[d]=.6);
+const FEST = [['24 Dec – 1 Jan','Christmas and New Year','USA, UK, Europe, Philippines, Ecuador, Mexico, South Africa','No emails 24 Dec – 1 Jan; push these in Rounds 2–3'],['25 Dec','Christmas / Quaid-e-Azam Day','All, Pakistan','No sends'],['31 Dec – 1 Jan','New Year','All','No sends; restart 4 Jan'],['7 Jan','Coptic Christmas','Egypt','Send #8 to Egypt on 8 Jan'],['14–15 Jan','Makar Sankranti / Pongal','India','No India sends'],['26 Jan','Republic Day','India','India gets #15 on 27 Jan'],['4–10 Feb','Tet / Lunar New Year (6 Feb)','Viet Nam, China, Taiwan, South Korea, Malaysia, Indonesia','No sends; China already front-loaded into Round 2'],['From ~8 Feb','Ramadan begins (moon sighting)','Bangladesh, Indonesia, Pakistan, Malaysia, Egypt, Uzbekistan, Nigeria, Middle East','Front-load in Rounds 1–2; short morning emails in Round 3'],['8–9 Feb','Carnival','Ecuador, Mexico, Brazil','Send #19 on 10 Feb'],['11 Feb','Vasant Panchami (regional)','North and East India','No change']];
+const XMAS=['United States','United Kingdom','Philippines','Ecuador','Mexico','South Africa','Brazil','Australia','Canada','Argentina','Colombia','Italy','Spain','France','Portugal','Greece','Austria','Finland','Hungary','Romania','Bulgaria','Slovakia','Malta','Cyprus','Samoa','Namibia','Zambia','Mauritius','Reunion','Rwanda','Tanzania','Benin',"Cote d'Ivoire",'Burkina Faso','Russia','Ukraine','Japan'];
+const TET=['Viet Nam','Taiwan','South Korea','Singapore','Malaysia','Macao'];
+const RAMADAN=['Bangladesh','Pakistan','Indonesia','Egypt','Uzbekistan','Nigeria','Morocco','Algeria','Tunisia','Libya','Senegal','Chad','Iraq','Jordan','Kuwait','Oman','Qatar','Saudi Arabia','United Arab Emirates','Turkey','Azerbaijan'];
+function timing(c,cm){
+  if(c==='China')return {w:[1,cm,1],g:'Lunar New Year 6 Feb · Round 2 multiplier input applies'};
+  if(TET.includes(c))return {w:[1.3,1.3,0.3],g:'Lunar New Year / Tet 4–10 Feb falls in Round 3'};
+  if(RAMADAN.includes(c))return {w:[1.2,1.2,0.6],g:'Ramadan from ~8 Feb falls in Round 3'};
+  if(XMAS.includes(c))return {w:[0.5,1.2,1.2],g:c==='Japan'?'New Year shutdown 29 Dec – 3 Jan in Round 1':'Christmas–New Year break in Round 1'};
+  return {w:[1,1,1],g:'No major holiday in the window'};
+}
+let S = {view:'All', round:'All', sortKey:'t', sortDir:-1};
+
+// tooltip
+const tip=$('tip');
+function bindTips(root){root.querySelectorAll('[data-tip]').forEach(el=>{el.addEventListener('mousemove',e=>{tip.innerHTML=el.getAttribute('data-tip');tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';});el.addEventListener('mouseleave',()=>tip.style.opacity=0);});}
+const width = el => Math.max(320, el.clientWidth||600);
+function niceMax(v){if(v<=0)return 10;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p;return 10*p;}
+function lrEq(vals,T){T=Math.round(T);const f=vals.map(Math.floor);let r=T-sum(f);const ord=vals.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]);const G=[];ord.forEach(([fr,i])=>{const g=G.find(g=>Math.abs(vals[g[0]]-vals[i])<1e-9);g?g.push(i):G.push([i]);});const got=new Set();for(const g of G){if(r>=g.length&&vals[g[0]]-Math.floor(vals[g[0]])>1e-9){g.forEach(i=>{f[i]++;got.add(i);});r-=g.length;}}for(const g of G){if(r>=g.length&&!got.has(g[0])){g.forEach(i=>f[i]++);r-=g.length;}}for(const [fr,i] of ord){if(r<=0)break;f[i]++;r--;}return f;}
+function lr(vals,T){T=Math.round(T);const f=vals.map(Math.floor);let r=T-sum(f);const o=vals.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;k<o.length&&r>0;k++,r--)f[o[k][1]]++;return f;}
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (s,n) => {const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d);};
+const dayLabel = s => {const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${Number(s.slice(8))} ${m.at(Number(s.slice(5,7))-1)}`;};
+const wk = s => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].at(new Date(s+'T00:00:00Z').getUTCDay());
+
+// actuals
+function actuals(){const A={};for(const [c,v] of Object.entries(SRC)){const r=regionOf(c);A[r]=A[r]||{'2025':[0,0],'2026':[0,0]};['2025','2026'].forEach(y=>{if(v[y]){A[r][y][0]+=v[y][0];A[r][y][1]+=v[y][1];}});}return A;}
+const ACT = actuals();
+
+// model
+function model(){
+  const T=Math.max(1,+$('T').value||0), IS=Math.min(100,Math.max(0,+$('IS').value||0))/100;
+  const P=[+$('p1').value||0,+$('p2').value||0,+$('p3').value||0], sp=sum(P)||1, cm=Math.max(0,+$('cm').value||0), buf=3, FP=['f1','f2','f3'].map(i=>Math.max(0,+$(i).value||0)/100), fp=sum(FP), WE=Math.max(0,+$('we').value||0)/100;
+  const share={};REGIONS.forEach(r=>share[r]=Math.max(0,+$('s_'+r).value||0)); const ss=sum(Object.values(share))||1;
+  const intlT=Math.round(T*IS), indT=T-intlT;
+  const regT=lr(REGIONS.map(r=>intlT*share[r]/ss),intlT); const RT={};
+  // China keeps its own Round 2 multiplier; every other region follows the round % so rounds with the same % get the same count
+  {const ci=REGIONS.indexOf('China'),chinaOwn=ci>=0&&cm!==1;if(chinaOwn){const w=[P[0],P[1]*cm,P[2]],sw=sum(w)||1;RT['China']=lrEq(w.map(x=>regT[ci]*x/sw),regT[ci]);}
+   const OR=REGIONS.filter(r=>!(chinaOwn&&r==='China')),oT=sum(OR.map(r=>regT[REGIONS.indexOf(r)])),colT=lrEq(P.map(p=>oT*p/sp),oT);
+   const E=OR.map(r=>P.map(p=>regT[REGIONS.indexOf(r)]*p/sp)),I=E.map(row=>row.map(Math.floor));
+   const groups=[];[0,1,2].forEach(k=>{const g=groups.find(g=>Math.abs(P[g[0]]-P[k])<1e-9);g?g.push(k):groups.push([k]);});
+   const absorb=groups.filter(g=>g.length===1).sort((a,b)=>P[b[0]]-P[a[0]])[0];
+   if(absorb){groups.filter(g=>g!==absorb).forEach(g=>{const k0=g[0];let need=colT[k0]-sum(I.map(row=>row[k0]));const ord=E.map((row,i)=>[row[k0]-Math.floor(row[k0]),i]).sort((a,b)=>b[0]-a[0]);
+       for(const [f,i] of ord){if(need<=0)break;g.forEach(k=>I[i][k]++);need--;}});
+     const ka=absorb[0];OR.forEach((r,i)=>{I[i][ka]=regT[REGIONS.indexOf(r)]-sum([0,1,2].filter(k=>k!==ka).map(k=>I[i][k]));});}
+   else{OR.forEach((r,i)=>{I[i]=lrEq(E[i],regT[REGIONS.indexOf(r)]);});}
+   OR.forEach((r,i)=>{RT[r]=I[i];});}
+  const intlR=[0,1,2].map(k=>sum(REGIONS.map(r=>RT[r][k]))), indR=lrEq(P.map(p=>indT*p/sp),indT), roundT=[0,1,2].map(k=>indR[k]+intlR[k]);
+  // countries: totals inside each region, then round split by holiday timing (IPF to keep each round's international total)
+  const adj=$('split').value==='adj', TWt={A:1.3,B:1,C:.6}; const crow=[];
+  REGIONS.forEach((r,i)=>{const cs=Object.entries(SRC).filter(([c])=>regionOf(c)===r).map(([c,v])=>{const y6=v['2026']||[0,0],y5=v['2025']||[0,0];const tier=y6[0]>=5?(y6[1]/y6[0]>=.7?'A':y6[1]/y6[0]<.5?'C':'B'):'B';return {c,r,s25:y5[0],s26:y6[0],a26:y6[1],tier};});
+    const wt=cs.map(x=>x.s26*TWt[x.tier]),sw=sum(wt);const al=sw?lr(wt.map(w=>w/sw*regT[i]),regT[i]):cs.map(()=>0);
+    cs.forEach((x,j)=>{x.t=al[j];});
+    if(!sw&&regT[i])cs.push({c:`${r} (new contacts)`,r,s25:0,s26:0,a26:0,tier:'–',t:regT[i]});
+    cs.forEach(x=>{x.tm=timing(x.c,cm);if(!adj&&x.c!=='China')x.tm={w:P.slice(),g:'Even split (holiday adjustment off)'};});
+    crow.push(...cs.filter(x=>x.t>0||x.s26>0));});
+  const fixedC=crow.filter(x=>x.c==='China'), flex=crow.filter(x=>x.c!=='China'&&x.t>0);
+  fixedC.forEach(x=>{x.split=RT['China'].slice();});
+  REGIONS.filter(r=>r!=='China').forEach(r=>{const idx=flex.map((x,i)=>x.r===r?i:-1).filter(i=>i>=0);if(!idx.length)return;
+    let Y=idx.map(i=>{const x=flex.at(i),w=x.tm.w,s2=sum(w)||1;return w.map(v=>x.t*v/s2);});
+    for(let it=0;it<60;it++){[0,1,2].forEach(k=>{const c=sum(Y.map(row=>row.at(k))),f=c?RT[r].at(k)/c:0;Y=Y.map(row=>row.map((v,j)=>j===k?v*f:v));});Y=Y.map((row,j)=>{const rs=sum(row)||1,f=flex.at(idx.at(j)).t/rs;return row.map(v=>v*f);});}
+    [0,1,2].forEach(k=>{const al=lr(Y.map(row=>row.at(k)),RT[r].at(k));idx.forEach((i,j)=>{const x=flex.at(i);x.split=x.split||[0,0,0];x.split[k]=al.at(j);});});});
+  flex.forEach(x=>{x.split=x.split||[0,0,0];x.t=sum(x.split);});
+  crow.filter(x=>!x.split).forEach(x=>{x.split=[0,0,0];});
+  // daily
+  const days=[];
+  // daily: last 3 days get fixed % of the round; the rest is spread with weekdays equal and Sat/Sun at WE x a weekday
+  const isWE=d=>{const g=new Date(d+'T00:00:00Z').getUTCDay();return g===0||g===6;};
+  const alloc=(tot,ds)=>{const n=ds.length,last=FP.map(f=>Math.round(tot*f)),rest=Math.max(0,tot-sum(last)),body=ds.slice(0,n-3),we=body.map(isWE),nE=we.filter(x=>x).length,nW=body.length-nE;
+    const w=rest/((nW+WE*nE)||1);let best=null;
+    for(const a of [Math.floor(w),Math.ceil(w)])for(const e of [Math.floor(WE*w),Math.ceil(WE*w)]){const d=rest-nW*a-nE*e;const sc=Math.abs(d)*3+Math.abs(e-WE*a)*10;if(!best||sc<best.sc)best={a,e,d,sc};}
+    last.splice(2,1,last.at(2)+best.d);
+    return [...we.map(x=>x?best.e:best.a),...last];};
+  const splitReg=(dayT,regT)=>{const tot=sum(regT)||1;const fr=dayT.map(t=>regT.map(r=>t*r/tot));const I=fr.map(row=>row.map(Math.floor));
+    const regDef=regT.map((r,j)=>r-sum(I.map(row=>row.at(j))));
+    I.forEach((row,i)=>{let d=dayT.at(i)-sum(row);const ord=fr.at(i).map((v,j)=>[v-Math.floor(v),j]).sort((p,q)=>q[0]-p[0]);
+      for(const [f,j] of ord){if(d<=0)break;if(regDef.at(j)>0){row.splice(j,1,row.at(j)+1);regDef.splice(j,1,regDef.at(j)-1);d--;}}
+      for(const [f,j] of ord){if(d<=0)break;row.splice(j,1,row.at(j)+1);regDef.splice(j,1,regDef.at(j)-1);d--;}});
+    for(let g=0;g<2000;g++){const jp=regDef.findIndex(v=>v>0),jn=regDef.findIndex(v=>v<0);if(jp<0||jn<0)break;const i=I.findIndex(row=>row.at(jn)>0);if(i<0)break;const row=I.at(i);row.splice(jn,1,row.at(jn)-1);row.splice(jp,1,row.at(jp)+1);regDef.splice(jp,1,regDef.at(jp)-1);regDef.splice(jn,1,regDef.at(jn)+1);}
+    return I;};
+  ROUNDS.forEach((R,k)=>{const n=Math.round((Date.parse(R.e)-Date.parse(R.s))/864e5)+1;
+    const ds=Array.from({length:n},(_,i)=>addDays(R.s,i));
+    const ind=alloc(indR[k],ds), intD=alloc(intlR[k],ds), RI=splitReg(intD,REGIONS.map(r=>RT[r][k]));
+    ds.forEach((d,i)=>{const o={date:d,round:R.n,k,buffer:false,push:i>=n-3,weekend:isWE(d),India:ind.at(i)};REGIONS.forEach((r,j)=>o[r]=RI.at(i).at(j));o.intl=sum(REGIONS.map(r=>o[r]));o.total=o.India+o.intl;days.push(o);});});
+  let c=0;days.forEach(d=>{c+=d.total;d.cum=c;});
+  // acceptance
+  const intlAct=REGIONS.reduce((a,r)=>{const v=(ACT[r]||{})['2026']||[0,0];return [a[0]+v[0],a[1]+v[1]];},[0,0]), intlRate=intlAct[1]/intlAct[0];
+  const rate=r=>{const v=(ACT[r]||{})['2026']||[0,0];return r==='India'?v[1]/v[0]:(v[0]>=10?v[1]/v[0]:intlRate);};
+  return {T,IS,P,sp,cm,buf,fp,FP,WE,share,ss,roundT,intlT,RT,intlR,indR,days,rate,intlRate,crow};
+}
+
+// charts
+function groupedH(el,rows,series,opts={}){ // horizontal grouped bars; rows:{label,vals,tip,right}
+  const W=width(el),bh=opts.bh||8,gap=3,rowH=series.length*(bh+gap)+12,m={l:120,r:opts.r||120,t:6,b:26},H=m.t+m.b+rowH*rows.length;
+  const max=niceMax(Math.max(1,...rows.flatMap(r=>r.vals))*1.05),k=(W-m.l-m.r)/max;
+  let s=`<svg width="${W}" height="${H}">`;
+  for(let i=0;i<=4;i++){const x=m.l+(W-m.l-m.r)*i/4;s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--grid)"/><text x="${x}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--t2)">${fmt(max*i/4)}</text>`;}
+  rows.forEach((r,i)=>{const y=m.t+i*rowH+4;
+    s+=`<text x="${m.l-8}" y="${y+series.length*(bh+gap)/2+3}" text-anchor="end" font-size="12" font-weight="600" fill="var(--t1)">${esc(r.label)}</text>`;
+    r.vals.forEach((v,j)=>{s+=`<rect x="${m.l}" y="${y+j*(bh+gap)}" width="${Math.max(0,v*k)}" height="${bh}" rx="2" fill="${series[j].color}"/><text x="${m.l+v*k+4}" y="${y+j*(bh+gap)+bh-1}" font-size="10" fill="var(--t2)">${fmt(v)}</text>`;});
+    if(r.right)s+=`<text x="${W-6}" y="${y+series.length*(bh+gap)/2+3}" text-anchor="end" font-size="12" font-weight="600" fill="${r.rightColor||'var(--t1)'}">${r.right}</text>`;
+    s+=`<rect x="0" y="${y-4}" width="${W}" height="${rowH}" fill="transparent" data-tip="${r.tip}"/>`;});
+  el.innerHTML=s+'</svg>';bindTips(el);}
+function stackedCols(el,cols,keys,colors,opts={}){ // vertical stacked; cols:{label,parts:{key:val}}
+  const W=width(el),H=opts.h||300,m={l:48,r:12,t:18,b:42},gw=(W-m.l-m.r)/cols.length,bw=Math.min(opts.bwMax||60,gw*0.7);
+  const max=niceMax(Math.max(1,...cols.map(c=>sum(keys.map(k=>c.parts[k]||0))))*1.1),K=(H-m.t-m.b)/max;
+  let s=`<svg width="${W}" height="${H}">`;
+  for(let i=0;i<=4;i++){const v=max*i/4,y=H-m.b-K*v;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--t2)">${fmt(v)}</text>`;}
+  cols.forEach((c,i)=>{const x=m.l+gw*i+(gw-bw)/2;let yb=H-m.b;const tot=sum(keys.map(k=>c.parts[k]||0));
+    if(c.shade)s+=`<rect x="${m.l+gw*i}" y="${m.t}" width="${gw}" height="${H-m.t-m.b}" fill="var(--tint)"/>`;
+    keys.forEach(k=>{const v=c.parts[k]||0;if(!v)return;const h=v*K;yb-=h;s+=`<rect x="${x}" y="${yb}" width="${bw}" height="${Math.max(0,h-1)}" fill="${colors[k]}" data-tip="<b>${esc(c.label)}</b> · ${esc(k)}: ${fmt(v)}<br>Total: ${fmt(tot)}"/>`;});
+    if(opts.totals&&tot)s+=`<text x="${x+bw/2}" y="${yb-4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--t1)">${fmt(tot)}</text>`;
+    if(!opts.every||i%opts.every===0)s+=`<text x="${x+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--t2)">${esc(c.label)}</text>`;
+    if(c.sub)s+=`<text x="${x+bw/2}" y="${H-m.b+30}" text-anchor="middle" font-size="11" fill="var(--t2)">${esc(c.sub)}</text>`;});
+  (opts.marks||[]).forEach(mk=>{const x=m.l+gw*mk.i;s+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--t2)" stroke-dasharray="3 3"/><text x="${x+4}" y="${m.t+10}" font-size="11" font-weight="600" fill="var(--t1)">${esc(mk.t)}</text>`;});
+  el.innerHTML=s+'</svg>';bindTips(el);}
+function donut(el,parts,lab){const W=width(el),H=280,cx=Math.min(150,W/3),cy=140,R=110,r=66,tot=sum(parts.map(p=>p.v))||1;let a=-Math.PI/2,s=`<svg width="${W}" height="${H}">`;
+  parts.forEach(p=>{if(!p.v)return;const b=a+2*Math.PI*p.v/tot,l=(b-a)>Math.PI?1:0,P=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)];const [x1,y1]=P(a,R),[x2,y2]=P(b,R),[x3,y3]=P(b,r),[x4,y4]=P(a,r);
+    s+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${l} 0 ${x4} ${y4}Z" fill="${p.c}" stroke="#fff" stroke-width="2" data-tip="<b>${esc(p.l)}</b><br>${fmt(p.v)} (${pct(p.v/tot)})"/>`;a=b;});
+  s+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--t1)">${fmt(tot)}</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="11" fill="var(--t2)">${esc(lab||"")}</text>`;
+  parts.forEach((p,i)=>{const y=40+i*26,x=cx+R+30;s+=`<rect x="${x}" y="${y-10}" width="12" height="12" rx="2" fill="${p.c}"/><text x="${x+18}" y="${y}" font-size="12" fill="var(--t1)">${esc(p.l)}</text><text x="${W-8}" y="${y}" text-anchor="end" font-size="12" font-weight="600" fill="var(--t1)">${fmt(p.v)} · ${pct(p.v/tot)}</text>`;});
+  el.innerHTML=s+'</svg>';bindTips(el);}
+function pairBars(el,rows,showVals){
+  const W=width(el),H=330,m={l:44,r:12,t:22,b:44},n=rows.length,gw=(W-m.l-m.r)/n,bw=Math.max(2,Math.min(16,gw*0.4));
+  const max=Math.ceil(niceMax(Math.max(1,...rows.flatMap(r=>[r.d,r.x]))*1.15)/4)*4,K=(H-m.t-m.b)/max;
+  let s=`<svg width="${W}" height="${H}">`;
+  for(let i=0;i<=4;i++){const v=max*i/4,y=H-m.b-K*v;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--t2)">${fmt(v)}</text>`;}
+  rows.forEach((r,i)=>{const x0=m.l+gw*i,c=x0+gw/2;
+    if(r.push)s+=`<rect x="${x0}" y="${m.t}" width="${gw}" height="${H-m.t-m.b}" fill="var(--tint)"/>`;
+    const tt=`<b>${r.label} (${r.wd})</b> · ${r.round}${r.push?' · final push':''}<br>Domestic: <b>${fmt(r.d)}</b><br>International: <b>${fmt(r.x)}</b><br>Total: ${fmt(r.d+r.x)}`;
+    s+=`<rect x="${c-bw-0.5}" y="${H-m.b-r.d*K}" width="${bw}" height="${r.d*K}" rx="2" fill="var(--india)" data-tip="${tt}"/><rect x="${c+0.5}" y="${H-m.b-r.x*K}" width="${bw}" height="${r.x*K}" rx="2" fill="var(--intl)" data-tip="${tt}"/>`;
+    if(showVals&&!r.buffer){s+=`<text x="${c-bw/2}" y="${H-m.b-r.d*K-4}" text-anchor="middle" font-size="10" fill="var(--t1)">${r.d}</text><text x="${c+bw/2+0.5}" y="${H-m.b-r.x*K-4}" text-anchor="middle" font-size="10" fill="var(--t1)">${r.x}</text>`;}
+    if(r.tick)s+=`<text x="${c}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--t2)">${r.label}</text><text x="${c}" y="${H-m.b+30}" text-anchor="middle" font-size="10" fill="var(--t2)">${r.wd}</text>`;
+    if(r.first)s+=`<line x1="${x0}" x2="${x0}" y1="${m.t-8}" y2="${H-m.b}" stroke="var(--t2)" stroke-dasharray="3 3"/><text x="${x0+4}" y="${m.t+2}" font-size="11" font-weight="600" fill="var(--t1)">${r.round}</text>`;
+    s+=`<rect x="${x0}" y="${m.t}" width="${gw}" height="${H-m.t-m.b}" fill="transparent" data-tip="${tt}"/>`;});
+  el.innerHTML=s+'</svg>';bindTips(el);}
+function cumLine(el,days,dues){const W=width(el),H=280,m={l:52,r:20,t:16,b:30},n=days.length,step=n>30?7:3,max=niceMax(days.at(-1).rcum*1.08),X=i=>m.l+(W-m.l-m.r)*i/(n-1),Y=v=>H-m.b-(H-m.t-m.b)*v/max;
+  let s=`<svg width="${W}" height="${H}">`;for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--t2)">${fmt(v)}</text>`;}
+  s+=`<polyline fill="none" stroke="var(--india)" stroke-width="2" points="${days.map((d,i)=>X(i)+','+Y(d.rcum)).join(' ')}"/>`;
+  days.forEach((d,i)=>{s+=`<rect x="${X(i)-4}" y="${m.t}" width="8" height="${H-m.t-m.b}" fill="transparent" data-tip="<b>${dayLabel(d.date)}</b> (${d.round})<br>Cumulative: ${fmt(d.rcum)}<br>That day: ${fmt(d.vday)}${d.push?' · final push':''}"/>`;
+    if(i%step===0)s+=`<text x="${X(i)}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--t2)">${dayLabel(d.date)}</text>`;});
+  dues.forEach(d=>{const i=days.indexOf(d);s+=`<circle cx="${X(i)}" cy="${Y(d.rcum)}" r="5" fill="var(--india)" stroke="#fff" stroke-width="2"/><text x="${X(i)-6}" y="${Y(d.rcum)-10}" text-anchor="end" font-size="11" font-weight="600" fill="var(--t1)">${d.round}: ${fmt(d.rcum)} by ${dayLabel(d.date)}</text>`;});
+  el.innerHTML=s+'</svg>';bindTips(el);}
+function delta(n,o){if(!o)return n?'new':'–';return `${(n/o).toFixed(1)}×`;}
+
+function render(){
+  const M=model(), V=S.view, rk=S.round==='All'?null:+S.round, RN=rk===null?'All rounds':ROUNDS.at(rk).n;
+  const pickR = arr => rk===null?sum(arr):arr.at(rk);
+  const Dd = rk===null?M.days:M.days.filter(d=>d.k===rk);
+  const keys = V==='All'?['India',...REGIONS]:V==='India'?['India']:V==='International'?REGIONS:[V];
+  const vsum = d => sum(keys.map(k=>d[k]));
+  {let c=0;Dd.forEach(d=>{d.vday=vsum(d);c+=d.vday;d.rcum=c;});}
+  const ss=M.ss; $('warn').textContent=(Math.round(ss)!==100?`Regional shares add up to ${ss}%; they are scaled to 100%. `:'')+(M.sp!==100?`Round % adds up to ${M.sp}%; scaled to 100%.`:'');
+  $('subttl').textContent=`View: ${V} · ${RN}${rk===null?'':' ('+dayLabel(ROUNDS.at(rk).s)+' – '+dayLabel(ROUNDS.at(rk).e)+')'} · Plan: ${fmt(M.T)} submissions, India ${fmt(sum(M.indR))} / International ${fmt(M.intlT)}, rounds ${M.roundT.map(fmt).join(' / ')} · Round 1 and marketing start 18 Dec · each round: last 3 days = ${M.FP.map(f=>+(f*100).toFixed(1)+'%').join(' / ')}, the other ${+((1-M.fp)*100).toFixed(1)}% equal on weekdays with Sat/Sun at ${Math.round(M.WE*100)}% of a weekday`;
+  const arr = r => r==='India'?M.indR:M.RT[r];
+  const A0 = r => ACT[r]||{'2025':[0,0],'2026':[0,0]};
+  const crow=M.crow;
+  // KPIs for the selected view and round
+  const tdays=Dd.filter(d=>!d.buffer).length, due=Dd.filter(d=>!d.buffer).at(-1);
+  const vT=sum(keys.map(k=>pickR(arr(k)))), vFull=sum(keys.map(k=>sum(arr(k)))), vAcc=sum(keys.map(k=>pickR(arr(k))*M.rate(k)));
+  const v26=sum(keys.map(k=>A0(k)['2026'][0])), v26a=sum(keys.map(k=>A0(k)['2026'][1])), v25=sum(keys.map(k=>A0(k)['2025'][0]));
+  const base=rk===null?M.T:M.roundT.at(rk);
+  const vInd=keys.includes('India')?pickR(M.indR):0, vInt=vT-vInd;
+  const K=[[`${V} · ${RN} target`,fmt(vT),V==='All'?(rk===null?`vs 1,591 in 2026 (${((M.T/1591-1)*100).toFixed(0)}% more)`:`${pct(vT/M.T)} of the ${fmt(M.T)} total`):`${pct(vT/base)} of all ${rk===null?'submissions':RN+' submissions'}`],
+    ...(keys.length>1&&keys.includes('India')?[['Domestic (India)',fmt(vInd),`${pct(vInd/vT)} of ${RN==='All rounds'?'the total':RN} · 2026: ${fmt(A0('India')['2026'][0])}`],['International',fmt(vInt),`${pct(vInt/vT)} of ${RN==='All rounds'?'the total':RN} · 2026: ${fmt(sum(REGIONS.map(r=>A0(r)['2026'][0])))}`]]:[['Full-year target',fmt(vFull),`2025: ${fmt(v25)} · 2026: ${fmt(v26)}`]]),
+    ['Growth needed vs 2026',v26?`${(vFull/v26).toFixed(1)}×`:'new',`2026 actual ${fmt(v26)} → ${fmt(vFull)} (full year)`],
+    ['Expected accepted',fmt(vAcc),`2026 acceptance ${v26?pct(v26a/v26):'–'}`],
+    ['Per day (average)',(vT/tdays).toFixed(1),`${tdays} days · ${rk===null?'last 3 days of each round = '+M.FP.map(f=>+(f*100).toFixed(1)+'%').join(' / '):'round closes '+dayLabel(due.date)}`]];
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+  // region comparison
+  const regs=['India',...REGIONS].filter(r=>keys.includes(r));
+  const tgt=r=>pickR(arr(r));
+  groupedH($('regCmp'),regs.map(r=>{const a=A0(r),t=tgt(r),full=sum(arr(r)),g=a['2026'][0]?full/a['2026'][0]:null;return {label:r,vals:[a['2025'][0],a['2026'][0],t],right:rk!==null?`${fmt(t)} in ${RN}`:g===null?'new':`${g.toFixed(1)}×`,rightColor:g!==null&&g>=5?'var(--bad)':g!==null&&g<1?'var(--t2)':'var(--t1)',
+    tip:`<b>${esc(r)}</b><br>2025: ${fmt(a['2025'][0])} subs (full year)<br>2026: ${fmt(a['2026'][0])} subs (full year) · ${a['2026'][0]?pct(a['2026'][1]/a['2026'][0]):'–'} accepted<br>2027 ${RN} target: <b>${fmt(t)}</b>`};}),
+    [{color:'var(--y25)'},{color:'var(--y26)'},{color:'var(--y27)'}],{bh:regs.length>3?8:14,r:rk===null?70:110});
+  $('cmpLeg').innerHTML=`<span><i style="background:var(--y25)"></i>2025 actual (full year)</span><span><i style="background:var(--y26)"></i>2026 actual (full year)</span><span><i style="background:var(--y27)"></i>2027 target · ${RN}</span>`;
+  // region x round
+  const rcols=['var(--r1)','var(--r2)','var(--r3)'];
+  groupedH($('regRound'),regs.map(r=>({label:r,vals:rk===null?arr(r):[arr(r).at(rk)],right:fmt(pickR(arr(r))),tip:`<b>${esc(r)}</b><br>R1 ${arr(r)[0]} · R2 ${arr(r)[1]} · R3 ${arr(r)[2]}`})),rk===null?rcols.map(c=>({color:c})):[{color:rcols.at(rk)}],{bh:regs.length>3?(rk===null?7:12):16,r:50});
+  $('rrLeg').innerHTML=(rk===null?[0,1,2]:[rk]).map(k=>`<span><i style="background:${rcols.at(k)}"></i>${ROUNDS.at(k).n}</span>`).join('');
+  // donut: mix of the view
+  const single = keys.length===1;
+  const DPAL=['#2b6fd6','#e5833a','#18a589','#a35bd1','#c9a227','#d64545','#3f8fe0','#7d8a99','#b0b8c4'];
+  let parts, dlabel;
+  if(V==='India'){parts=[{l:'India',v:pickR(M.indR),c:RCOL.India},{l:'International',v:sum(REGIONS.map(r=>pickR(M.RT[r]))),c:'#c9ddf7'}];dlabel='of all';$('mixTitle').textContent=`India vs International · ${RN}`;}
+  else if(single){const cs=crow.filter(x=>x.r===V).map(x=>({l:x.c,v:rk===null?x.t:Math.round(x.split.at(rk))})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const top=cs.slice(0,8),rest=sum(cs.slice(8).map(x=>x.v));parts=[...top,...(rest?[{l:'Other countries',v:rest}]:[])].map((p,i)=>({...p,c:DPAL.at(i%DPAL.length)}));dlabel=V;$('mixTitle').textContent=`${V}: Country Mix · ${RN}`;}
+  else {parts=keys.map(k=>({l:k,v:pickR(arr(k)),c:RCOL[k]}));dlabel=V==='All'?'all':'international';$('mixTitle').textContent=`${V==='All'?'Overall':'International'} Mix · ${RN}`;}
+  donut($('mix'),parts,dlabel);
+  $('mixNote').textContent=single&&V!=='India'?'Country split of this region (2026 submissions weighted by acceptance tier)':V==='India'?'India against the international target':'Share of the target by region';
+  // daily + cumulative
+  $('dailyTitle').textContent=`Daily Submission Targets · ${V} · ${RN}`;
+  $('dailyNote').textContent=`Stacked by ${keys.length>1?'region':'day'} · shaded = last 3 days of each round (${M.FP.map(f=>+(f*100).toFixed(1)+'%').join(' / ')} of its target) · other days: weekdays equal, Sat/Sun ${Math.round(M.WE*100)}% of a weekday`;
+  $('dailyLegend').innerHTML=keys.map(k=>`<span><i style="background:${RCOL[k]}"></i>${esc(k)}</span>`).join('');
+  {const intlKeys=keys.filter(k=>k!=='India'), hasD=keys.includes('India');
+   let cd=0,cx=0;
+   const DR=Dd.map((d,i)=>{const dv=hasD?d.India:0,xv=sum(intlKeys.map(k=>d[k]));cd+=dv;cx+=xv;return {date:d.date,label:dayLabel(d.date),wd:wk(d.date),round:d.round,buffer:d.buffer,push:d.push,d:dv,x:xv,cd,cx,first:i===0||Dd.at(i-1).k!==d.k,tick:rk===null?i%7===0:true};});
+   const tD=sum(DR.map(r=>r.d)),tX=sum(DR.map(r=>r.x)),act=DR.filter(r=>!r.buffer).length||1;
+   $('diTitle').textContent=`Daily Target: Domestic vs International · ${V} · ${RN}`;
+   $('diNote').textContent=`${fmt(tD)} domestic + ${fmt(tX)} international = ${fmt(tD+tX)} over ${act} target days (avg ${(tD/act).toFixed(1)} domestic + ${(tX/act).toFixed(1)} international a day) · hover a day for its numbers${rk===null?' · pick a round to see the number on every bar':''}`;
+   pairBars($('di'),DR,rk!==null);
+   $('diTable').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Day</th><th class="l">Round</th><th>Domestic</th><th>International</th><th>Total</th><th>Cumulative domestic</th><th>Cumulative international</th><th>Cumulative total</th></tr></thead><tbody>`+
+     DR.map(r=>`<tr style="${r.push?'background:var(--tint);color:var(--t2)':''}"><td class="l">${r.label}</td><td class="l">${r.wd}</td><td class="l">${r.round}${r.push?' · final push':''}</td><td>${fmt(r.d)}</td><td>${fmt(r.x)}</td><td><b>${fmt(r.d+r.x)}</b></td><td>${fmt(r.cd)}</td><td>${fmt(r.cx)}</td><td>${fmt(r.cd+r.cx)}</td></tr>`).join('')+
+     `<tr class="tot"><td class="l">Total</td><td></td><td></td><td>${fmt(tD)}</td><td>${fmt(tX)}</td><td>${fmt(tD+tX)}</td><td></td><td></td><td></td></tr></tbody>`;}
+  const ks=rk===null?[0,1,2]:[rk];
+  const dues=ks.map(k=>Dd.filter(d=>d.k===k&&!d.buffer).at(-1));
+  const marks=ks.map(k=>({i:Dd.findIndex(d=>d.k===k),t:ROUNDS.at(k).n}));
+  stackedCols($('daily'),Dd.map(d=>({label:dayLabel(d.date),parts:Object.fromEntries(keys.map(k=>[k,d[k]])),shade:d.push})),keys,RCOL,{h:320,every:rk===null?7:3,marks,bwMax:rk===null?14:28,totals:rk!==null});
+  $('cumTitle').textContent=`Cumulative Submissions · ${V} · ${RN}`;
+  cumLine($('cum'),Dd,dues);
+  // region table
+  const rowsR=regs.map(r=>({r,t:arr(r)}));
+  const tdk=[0,1,2].map(k=>M.days.filter(d=>d.k===k&&!d.buffer).length), TD=rk===null?sum(tdk):tdk.at(rk);
+  const rcolsH=rk===null?[0,1,2].map(k=>`<th>${ROUNDS.at(k).n}</th>`).join(''):'';
+  const tr=[0,1,2].map(k=>sum(rowsR.map(x=>x.t.at(k))));
+  $('regTable').innerHTML=`<thead><tr><th class="l">Region</th><th>Share of intl</th>${rcolsH}${rk===null?'':'<th>Full-year target</th>'}<th>${rk===null?'2027 target':RN+' target'}</th><th>Per target day</th><th>2025 actual</th><th>2026 actual</th><th>Growth vs 2026 (full year)</th><th>2026 acceptance</th><th>Expected accepted</th></tr></thead><tbody>`+
+    rowsR.map(x=>{const a=A0(x.r),t=pickR(x.t),full=sum(x.t);return `<tr><td>${esc(x.r)}</td><td>${x.r==='India'?'–':pct(M.share[x.r]/M.ss)}</td>${rk===null?x.t.map(v=>`<td>${fmt(v)}</td>`).join(''):''}${rk===null?'':`<td>${fmt(full)}</td>`}<td><b>${fmt(t)}</b></td><td>${(t/TD).toFixed(1)}</td><td>${fmt(a['2025'][0])}</td><td>${fmt(a['2026'][0])}</td><td>${delta(full,a['2026'][0])}</td><td>${a['2026'][0]?pct(a['2026'][1]/a['2026'][0]):'–'}</td><td>${fmt(t*M.rate(x.r))}</td></tr>`;}).join('')+
+    (rowsR.length>1?`<tr class="tot"><td>Total (${esc(V)})</td><td>${keys.includes('India')?'–':pct(sum(keys.map(k=>M.share[k]))/M.ss)}</td>${rk===null?tr.map(v=>`<td>${fmt(v)}</td>`).join(''):''}${rk===null?'':`<td>${fmt(vFull)}</td>`}<td>${fmt(vT)}</td><td>${(vT/TD).toFixed(1)}</td><td>${fmt(v25)}</td><td>${fmt(v26)}</td><td>${delta(vFull,v26)}</td><td>${v26?pct(v26a/v26):'–'}</td><td>${fmt(vAcc)}</td></tr>`:'')+'</tbody>';
+  // country table
+  // priority matrix
+  {const TW={A:1.3,B:1,C:0.6,'–':1};
+   const grp=x=>{const w=x.tm.w;if(x.c==='China')return 2;if(w[0]===w[1]&&w[1]===w[2])return 1;return w[0]>w[2]?0:3;};
+   const GL=['Rounds 1–2: before February holidays','Steady: every round','Round 2: China push','Rounds 2–3: after the year-end break'];
+   const GS=['Start 19 Dec','Steady','Round 2','From 4 Jan'];
+   let pr=crow.filter(x=>x.tier!=='–'&&(V==='All'||V==='International'||x.r===V)&&V!=='India').map(x=>{const w=x.tm.w,m=sum(w)/3,sc=w.map(v=>TW[x.tier]*v/m);return {...x,sc,g:grp(x)};});
+   const small=pr.filter(x=>x.t<3).length; pr=pr.filter(x=>x.t>=3).sort((a,b)=>a.g-b.g||b.t-a.t);
+   const lvl=v=>v>=1.35?['#1757ac','#fff','High']:v>=0.95?['#6fa6ea','#fff','Medium']:['#e3ecf8','#1a1a1a','Low'];
+   $('prioTitle').textContent=`Country Priority by Round: Who to Target First · ${V}`;
+   const rc=rk===null?[0,1,2]:[rk];
+   $('prioWaves').innerHTML=V==='India'?'':[0,1,2,3].map(g=>{const cs=pr.filter(x=>x.g===g);if(!cs.length)return '';return `<div class="kpi"><div class="l">${GL[g]}</div><div style="font-size:13px;margin-top:6px;line-height:1.6">${cs.slice(0,10).map(x=>`<b>${esc(x.c)}</b> <span class="tag t${x.tier}">${x.tier}</span>`).join(' · ')}${cs.length>10?` · +${cs.length-10} more`:''}</div></div>`;}).join('');
+   $('prioTable').innerHTML=V==='India'?'<tbody><tr><td>India is one block: same priority in every round (30% / 35% / 35%), except no emails on 25 Dec, 1 Jan, 14–15 Jan and 26 Jan.</td></tr></tbody>':
+    `<thead><tr><th class="l">Country</th><th class="l">Region</th><th class="l">Tier</th><th>2026 acceptance</th>${rc.map(k=>`<th style="text-align:center">${ROUNDS.at(k).n}<br><span style="font-weight:400;color:var(--t2)">${dayLabel(ROUNDS.at(k).s)} – ${dayLabel(ROUNDS.at(k).e)}</span></th>`).join('')}<th>2027 target</th><th class="l">When to push</th><th class="l">Why</th></tr></thead><tbody>`+
+    pr.map(x=>`<tr><td class="l"><b>${esc(x.c)}</b></td><td class="l">${esc(x.r)}</td><td class="l"><span class="tag t${x.tier}">${x.tier}</span></td><td>${x.s26>=5?pct(x.a26/x.s26):'few papers'}</td>${rc.map(k=>{const [bg,fg,l]=lvl(x.sc.at(k));return `<td style="text-align:center;background:${bg};color:${fg};font-weight:600" title="${l} priority · ${x.split.at(k)} submissions">${l} · ${x.split.at(k)}</td>`;}).join('')}<td><b>${fmt(x.t)}</b></td><td class="l">${GS[x.g]}</td><td class="l wrap">${esc(x.tm.g)}${x.tier==='C'?'; low acceptance, screen quality':x.tier==='A'?'; strong past acceptance':''}</td></tr>`).join('')+
+    (small?`<tr><td colspan="${7+rc.length}" class="l" style="color:var(--t2)">${small} more countries with a 2027 target under 3 papers are not shown (see Country Targets table).</td></tr>`:'')+'</tbody>';}
+  const show=crow.filter(x=>V==='All'||V==='International'||x.r===V);
+  $('ctyTitle').textContent=`Country Targets inside Each Region${V!=='All'&&V!=='International'&&V!=='India'?' · '+V:''}`;
+  const rt=x=>rk===null?x.t:Math.round(x.split.at(rk)); const k=S.sortKey,dir=S.sortDir,vf=x=>({r:x.r,c:x.c,tier:x.tier,s25:x.s25,s26:x.s26,acc:x.s26?x.a26/x.s26:-1,t:rt(x),g:x.s26?x.t/x.s26:99})[k];
+  show.sort((a,b)=>{const p=vf(a),q=vf(b);return (p>q?1:p<q?-1:0)*dir;});
+  const HD=[['r','Region'],['c','Country'],['tier','Tier'],['s25','2025 subs'],['s26','2026 subs'],['acc','2026 acceptance'],['t',rk===null?'2027 target':RN+' target'],['g','Growth (full year)'],['x','R1 / R2 / R3']];
+  $('ctyTable').innerHTML=`<thead><tr>${HD.map(h=>`<th data-k="${h[0]}" class="${['r','c','tier'].includes(h[0])?'l':''}">${h[1]}${k===h[0]?(dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>`+
+    (V==='India'?'<tr><td colspan="9">India is planned as one block (see Regional Plan Table).</td></tr>':show.map(x=>`<tr><td class="l"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${RCOL[x.r]};margin-right:6px"></i>${esc(x.r)}</td><td class="l">${esc(x.c)}</td><td class="l">${x.tier==='–'?'–':`<span class="tag t${x.tier}">${x.tier}</span>`}</td><td>${fmt(x.s25)}</td><td>${fmt(x.s26)}</td><td>${x.s26?pct(x.a26/x.s26):'–'}</td><td><b>${fmt(rt(x))}</b></td><td>${delta(x.t,x.s26)}</td><td>${x.split.map(v=>fmt(v)).join(' / ')}</td></tr>`).join(''))+'</tbody>';
+  $('ctyTable').querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;if(kk==='x')return;S.sortDir=S.sortKey===kk?-S.sortDir:(['r','c','tier'].includes(kk)?1:-1);S.sortKey=kk;render();});
+  // day table
+  $('dayTable').innerHTML=`<thead><tr><th class="l">Date</th><th class="l">Day</th><th class="l">Round</th>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}${keys.length>1?'<th>Total</th>':''}<th>${rk===null?'Cumulative ('+esc(V)+')':'Cumulative in round ('+esc(V)+')'}</th></tr></thead><tbody>`+
+    Dd.map(d=>`<tr style="${d.push?'background:var(--tint);color:var(--t2)':''}"><td class="l">${dayLabel(d.date)}</td><td class="l">${wk(d.date)}</td><td class="l">${d.round}${d.push?' · final push':''}</td>${keys.map(k=>`<td>${fmt(d[k])}</td>`).join('')}${keys.length>1?`<td><b>${fmt(sum(keys.map(k=>d[k])))}</b></td>`:''}<td>${fmt(d.rcum)}</td></tr>`).join('')+'</tbody>';
+  $('festTable').innerHTML=`<thead><tr><th class="l">Dates</th><th class="l">Festival</th><th class="l">Countries</th><th class="l">What to do</th></tr></thead><tbody>`+FEST.map(f=>`<tr>${f.map(x=>`<td class="l wrap">${esc(x)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('foot').textContent='Source: ICTIS 2025–2026 Conference_Authors_Cleaned + Book2 affiliation data (first-author country). Regions: Africa includes Egypt; Middle East includes Turkey; Asia (other) excludes India, Thailand and China; Rest of world = Europe outside the UK, the Americas outside the USA, Oceania. Pacing within a round 28% / 34% / 38% by week. Festival reductions: India 25 Dec, 1 Jan, 14–15 Jan, 26 Jan; international 24 Dec – 1 Jan and 4–10 Feb.';
+  window._M=M;
+}
+function drawRegInputs(){$('regInputs').innerHTML=REGIONS.map(r=>`<label class="sl"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${RCOL[r]};margin-right:5px"></i>${r} %</span><input id="s_${r}" type="number" min="0" max="100" value="${DEF_SHARE[r]}"></label>`).join('');
+  REGIONS.forEach(r=>$('s_'+r).addEventListener('input',render));}
+function drawRound(){$('roundSeg').innerHTML=[['All','All'],['0','Round 1'],['1','Round 2'],['2','Round 3']].map(([v,l])=>`<button data-v="${v}" class="${v===S.round?'on':''}">${l}</button>`).join('');
+  $('roundSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.round=b.dataset.v;drawRound();render();});}
+function drawView(){$('view').innerHTML=['All','India','International',...REGIONS].map(v=>`<option value="${v}" ${v===S.view?'selected':''}>${v}</option>`).join('');}
+$('view').addEventListener('change',()=>{S.view=$('view').value;render();});
+['T','IS','p1','p2','p3','cm','f1','f2','f3','we'].forEach(id=>$(id).addEventListener('input',render));
+$('split').addEventListener('change',render);
+$('reset').onclick=()=>{[['T',2000],['IS',50],['p1',34],['p2',33],['p3',33],['cm',1],['f1',8],['f2',12],['f3',22],['we',80]].forEach(([i,v])=>$(i).value=v);$('split').value='adj';REGIONS.forEach(r=>$('s_'+r).value=DEF_SHARE[r]);S.view='All';S.round='All';drawRound();drawView();render();};
+$('csv').onclick=()=>{const M=window._M,H=['Date','Day','Round','Final push','India',...REGIONS,'International','Total','Cumulative'];const L=[H.join(',')];
+  (S.round==='All'?M.days:M.days.filter(d=>d.k===+S.round)).forEach(d=>L.push([d.date,wk(d.date),d.round,d.push?'yes':'no',d.India,...REGIONS.map(r=>d[r]),d.intl,d.total,d.cum].map(v=>`"${v}"`).join(',')));
+  const b=new Blob([L.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ICTIS_2027_daily_plan.csv';document.body.appendChild(a);a.click();a.remove();};
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150);});
+drawRegInputs();drawRound();drawView();render();
+</script></body></html>
